@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Emotion-Based Quote Generator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Great+Vibes&family=Merriweather&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --happy-color: #FFEB3B;
+            --sad-color: #2196F3;
+            --love-color: #E91E63;
+            --motivation-color: #FF9800;
+            --inspiration-color: #673AB7;
+            --excitement-color: #00BCD4;
+            --default-bg-color: #FFC0CB;
+            --text-dark: #333;
+            --text-light: #fff;
+        }
+
+        body {
+            font-family: 'Merriweather', serif;
+            background-color: var(--default-bg-color);
+            transition: background-color 0.5s ease-in-out;
+            text-align: center;
+            padding: 40px;
+            color: var(--text-dark);
+        }
+
+        h1 {
+            font-family: 'Dancing Script', cursive;
+            color: var(--text-light);
+            background-color: #ff69b4;
+            padding: 15px;
+            border-radius: 15px;
+            display: inline-block;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .selector {
+            margin: 30px 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        select, button {
+            padding: 12px 20px;
+            font-size: 16px;
+            border-radius: 8px;
+            border: none;
+            background-color: #fff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        #generate-btn {
+            background-color: #ff69b4;
+            color: var(--text-light);
+            font-weight: bold;
+        }
+
+        #copy-btn {
+            background-color: #5cb85c;
+            color: var(--text-light);
+        }
+        
+        #quote-box {
+            background: #fff;
+            padding: 40px;
+            margin-top: 30px;
+            border-radius: 20px;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            box-shadow: 0 0 20px rgba(0,0,0,0.2);
+            position: relative;
+        }
+
+        #quote-text {
+            font-size: 22px;
+            font-weight: bold;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        #quote-author {
+            margin-top: 15px;
+            font-style: italic;
+            color: #555;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Emotion-Based Quote Generator</h1>
+
+    <div class="selector">
+        <select id="emotion">
+            <option value="random">Random</option>
+            <option value="happy">Happy</option>
+            <option value="sad">Sad</option>
+            <option value="love">Love</option>
+            <option value="motivation">Motivation</option>
+            <option value="inspiration">Inspiration</option>
+            <option value="excitement">Excitement</option>
+        </select>
+        <select id="language">
+            <option value="en">English</option>
+            <option value="hi">Hindi</option>
+            <option value="te">Telugu</option>
+        </select>
+        <button id="generate-btn">Generate Quote</button>
+        <button id="copy-btn">Copy Quote</button>
+    </div>
+
+    <div id="quote-box">
+        <div id="quote-text">Select an emotion and language, then click "Generate Quote".</div>
+        <div id="quote-author"></div>
+    </div>
+
+    <script>
+        const quotes = {
+            en: {
+                happy: [
+                    { text: "Happiness is not something ready made. It comes from your own actions.", author: "Dalai Lama" },
+                    { text: "For every minute you are angry you lose sixty seconds of happiness.", author: "Ralph Waldo Emerson" },
+                    { text: "Happiness depends upon ourselves.", author: "Aristotle" },
+                    { text: "The most important thing is to enjoy your life—to be happy—it’s all that matters.", author: "Audrey Hepburn" },
+                    { text: "Count your age by friends, not years. Count your life by smiles, not tears.", author: "John Lennon" },
+                    { text: "The best way to cheer yourself up is to try to cheer somebody else up.", author: "Mark Twain" },
+                    { text: "A truly happy person is one who can enjoy the scenery on a detour.", author: "Unknown" }
+                ],
+                sad: [
+                    { text: "Tears come from the heart and not from the brain.", author: "Leonardo da Vinci" },
+                    { text: "The word 'happy' would lose its meaning if it were not balanced by sadness.", author: "Carl Jung" },
+                    { text: "Sadness flies away on the wings of time.", author: "Jean de La Fontaine" },
+                    { text: "Don’t cry because it’s over, smile because it happened.", author: "Dr. Seuss" },
+                    { text: "Every human walks around with a certain kind of sadness.", author: "Brad Pitt" },
+                    { text: "Crying is one of the highest devotional songs. One who knows crying, knows God.", author: "Osho" },
+                    { text: "Sorrow is a fruit. God does not make us sad for nothing. It is a part of the spiritual development.", author: "Oscar Wilde" }
+                ],
+                love: [
+                    { text: "Love is composed of a single soul inhabiting two bodies.", author: "Aristotle" },
+                    { text: "Being deeply loved by someone gives you strength, while loving someone deeply gives you courage.", author: "Lao Tzu" },
+                    { text: "The best thing to hold onto in life is each other.", author: "Audrey Hepburn" },
+                    { text: "Love recognizes no barriers.", author: "Maya Angelou" },
+                    { text: "Where there is love there is life.", author: "Mahatma Gandhi" },
+                    { text: "The greatest happiness of life is the conviction that we are loved; loved for ourselves, or rather, loved in spite of ourselves.", author: "Victor Hugo" },
+                    { text: "Love is that condition in which the happiness of another person is essential to your own.", author: "Robert A. Heinlein" }
+                ],
+                motivation: [
+                    { text: "The secret of getting ahead is getting started.", author: "Mark Twain" },
+                    { text: "Don’t watch the clock; do what it does. Keep going.", author: "Sam Levenson" },
+                    { text: "It always seems impossible until it’s done.", author: "Nelson Mandela" },
+                    { text: "Push yourself, because no one else is going to do it for you.", author: "Unknown" },
+                    { text: "Great things never come from comfort zones.", author: "Unknown" },
+                    { text: "Success is not final, failure is not fatal: it is the courage to continue that counts.", author: "Winston Churchill" },
+                    { text: "The only way to do great work is to love what you do.", author: "Steve Jobs" }
+                ],
+                inspiration: [
+                    { text: "The best way to predict the future is to create it.", author: "Peter Drucker" },
+                    { text: "Act as if what you do makes a difference. It does.", author: "William James" },
+                    { text: "Success is not how high you have climbed, but how you make a positive difference to the world.", author: "Roy T. Bennett" },
+                    { text: "You are never too old to set another goal or to dream a new dream.", author: "C.S. Lewis" },
+                    { text: "In the middle of every difficulty lies opportunity.", author: "Albert Einstein" },
+                    { text: "Believe you can and you're halfway there.", author: "Theodore Roosevelt" },
+                    { text: "The future belongs to those who believe in the beauty of their dreams.", author: "Eleanor Roosevelt" }
+                ],
+                excitement: [
+                    { text: "Life is either a daring adventure or nothing at all.", author: "Helen Keller" },
+                    { text: "Do more things that make you forget to check your phone.", author: "Unknown" },
+                    { text: "The biggest adventure you can take is to live the life of your dreams.", author: "Oprah Winfrey" },
+                    { text: "Say yes to new adventures.", author: "Unknown" },
+                    { text: "Create a life you can’t wait to wake up to.", author: "Josie Spinardi" },
+                    { text: "The joy of life comes from our encounters with new experiences, and hence there is no greater joy than to have an endlessly changing horizon.", author: "Christopher McCandless" }
+                ]
+            },
+            hi: {
+                happy: [
+                    { text: "खुशी पहले से निर्मित चीज नहीं है, यह आपके कार्यों से आती है।", author: "दलाई लामा" },
+                    { text: "हर मिनट जो आप गुस्से में बिताते हैं, आप खुशी के साठ सेकंड खो देते हैं।", author: "राल्फ वाल्डो इमर्सन" },
+                    { text: "खुशी हम पर निर्भर करती है।", author: "अरस्तू" },
+                    { text: "सबसे महत्वपूर्ण चीज़ है अपनी ज़िंदगी का आनंद लेना - खुश रहना - बस यही मायने रखता है।", author: "ऑड्री हेपबर्न" },
+                    { text: "अपनी उम्र दोस्तों से गिनो, वर्षों से नहीं। अपनी ज़िंदगी को मुस्कानों से गिनो, आँसुओं से नहीं।", author: "जॉन लेनन" },
+                    { text: "दूसरों को खुश करके हम अपने आप को खुश रख सकते हैं।", author: "मार्क ट्वेन" }
+                ],
+                sad: [
+                    { text: "आँसू दिल से आते हैं, दिमाग से नहीं।", author: "लियोनार्डो दा विंची" },
+                    { text: "अगर दुख न होता तो 'खुशी' शब्द का कोई मतलब नहीं होता।", author: "कार्ल जुंग" },
+                    { text: "समय के पंखों पर उदासी उड़ जाती है।", author: "जीन डी ला फोंटेन" },
+                    { text: "मत रोओ क्योंकि यह खत्म हो गया, मुस्कुराओ क्योंकि यह हुआ।", author: "डॉ. स्यूस" },
+                    { text: "हर इंसान के अंदर कोई न कोई दुःख छिपा होता है।", author: "ब्रैड पिट" },
+                    { text: "रोना एक तरह का सबसे ऊंचा भक्ति गीत है। जिसे रोना आता है, वह भगवान को जानता है।", author: "ओशो" }
+                ],
+                love: [
+                    { text: "प्यार दो आत्माओं का एक शरीर में रहना है।", author: "अरस्तू" },
+                    { text: "किसी से गहराई से प्रेम करना आपको ताकत देता है, जबकि किसी को गहराई से प्रेम करना आपको साहस देता है।", author: "लाओ त्से" },
+                    { text: "ज़िंदगी में सबसे अच्छी चीज़ है एक-दूसरे को थामे रहना।", author: "ऑड्री हेपबर्न" },
+                    { text: "प्रेम किसी भी बाधा को नहीं पहचानता।", author: "माया एंजेलो" },
+                    { text: "जहाँ प्रेम है, वहाँ जीवन है।", author: "महात्मा गांधी" },
+                    { text: "जीवन की सबसे बड़ी खुशी यह विश्वास है कि हम प्यार करते हैं; अपने लिए प्यार करते हैं, या बल्कि, खुद के बावजूद प्यार करते हैं।", author: "विक्टर ह्यूगो" }
+                ],
+                motivation: [
+                    { text: "आगे बढ़ने का रहस्य शुरू करना है।", author: "मार्क ट्वेन" },
+                    { text: "घड़ी को मत देखो; जो वह करती है वही करो - चलते रहो।", author: "सैम लेवेन्सन" },
+                    { text: "यह हमेशा असंभव लगता है जब तक कि यह पूरा न हो जाए।", author: "नेल्सन मंडेला" },
+                    { text: "खुद को प्रेरित करो, क्योंकि कोई और तुम्हारे लिए नहीं करेगा।", author: "अज्ञात" },
+                    { text: "बड़े काम आराम क्षेत्र से बाहर निकलने से होते हैं।", author: "अज्ञात" },
+                    { text: "सफलता अंतिम नहीं है, असफलता घातक नहीं है: यह जारी रखने का साहस है जो मायने रखता है।", author: "विंस्टन चर्चिल" }
+                ],
+                inspiration: [
+                    { text: "भविष्य की भविष्यवाणी करने का सबसे अच्छा तरीका है उसे बनाना।", author: "पीटर ड्रकर" },
+                    { text: "ऐसे कार्य करो जैसे वे फर्क डालते हों - क्योंकि वे डालते हैं।", author: "विलियम जेम्स" },
+                    { text: "सच्ची सफलता वही है जो दुनिया में सकारात्मक बदलाव लाए।", author: "रॉय टी. बेनेट" },
+                    { text: "आप कभी भी इतने बूढ़े नहीं होते कि एक नया सपना देख सकें।", author: "सी. एस. लुईस" },
+                    { text: "हर कठिनाई के बीच एक अवसर छिपा होता है।", author: "अल्बर्ट आइंस्टीन" },
+                    { text: "यह मानो कि तुम कर सकते हो और तुम आधे रास्ते पर हो।", author: "थियोडोर रूजवेल्ट" }
+                ],
+                excitement: [
+                    { text: "ज़िंदगी एक साहसिक यात्रा है या कुछ भी नहीं।", author: "हेलेन केलर" },
+                    { text: "ऐसी चीज़ें करो जो तुम्हें फोन देखना भुला दें।", author: "अज्ञात" },
+                    { text: "सबसे बड़ा रोमांच है वो जीवन जीना जिसका आपने सपना देखा है।", author: "ओपरा विन्फ्रे" },
+                    { text: "नई रोमांचों के लिए 'हाँ' कहो।", author: "अज्ञात" },
+                    { text: "ऐसी ज़िंदगी बनाओ जिससे हर सुबह उठने का मन करे।", author: "जोसी स्पिनार्डी" },
+                    { text: "जीवन का आनंद नए अनुभवों के साथ हमारे मुठभेड़ों से आता है, और इसलिए एक अंतहीन रूप से बदलते क्षितिज से बढ़कर कोई खुशी नहीं है।", author: "क्रिस्टोफर मैककंडलेस" }
+                ]
+            },
+            te: {
+                happy: [
+                    { text: "సంతోషం ముందుగానే తయారవుతుంది కాదు, ఇది మీ చర్యలపై ఆధారపడి ఉంటుంది.", author: "దలైలామా" },
+                    { text: "ప్రతి కోపముతో గడిపిన నిమిషం మీరు ఆనందానికి నలభై సెకన్లను కోల్పోతారు.", author: "రాల్ఫ్ వాల్డో ఎమెర్సన్" },
+                    { text: "సంతోషం మనపై ఆధారపడి ఉంటుంది.", author: "అరిస్టాటిల్" },
+                    { text: "మీ జీవితం ఆనందించడమే ముఖ్యమైంది – సంతోషంగా ఉండటమే ముఖ్యం.", author: "ఆడ్రీ హెప్బర్న్" },
+                    { text: "మీ వయస్సును సంవత్సరాలతో కాకుండా స్నేహితులతో లెక్కించండి.", author: "జాన్ లెనన్" },
+                    { text: "ఇతరులను సంతోషపెట్టడం ద్వారా మనల్ని మనం సంతోషంగా ఉంచుకోవచ్చు.", author: "మార్క్ ట్వెయిన్" }
+                ],
+                sad: [
+                    { text: "కన్నీళ్లు మెదడులో కాకుండా మనసులోనుంచి వస్తాయి.", author: "లియోనార్డో డా విన్చి" },
+                    { text: "దుఃఖం లేకపోతే ఆనందానికి అర్థం ఉండదు.", author: "కార్ల్ జంగ్" },
+                    { text: "సమయంతో పాటు దుఃఖం వెళ్తుంది.", author: "జీన్ డి లా ఫాంటైన్" },
+                    { text: "ఇది ముగిసిందని ఏడవకండి; జరిగింది కాబట్టి నవ్వండి.", author: "డా. స్యూస్" },
+                    { text: "ప్రతి మనిషిలో ఒక రకమైన దుఃఖం ఉంటుంది.", author: "బ్రాడ్ పిట్" },
+                    { text: "ఏడవడం ఒక భక్తి గీతం. ఎవరికైతే ఏడవడం తెలుసో, వారికి దేవుడు తెలుసు.", author: "ఓషో" }
+                ],
+                love: [
+                    { text: "ప్రేమ అనేది రెండు శరీరాల్లో నివసించే ఒకే ఆత్మ.", author: "అరిస్టాటిల్" },
+                    { text: "ఎవరో మిమ్మల్ని ప్రేమిస్తే మీరు బలంగా ఉంటారు, మీరు ఎవరినైనా ప్రేమిస్తే మీరు ధైర్యంగా ఉంటారు.", author: "లావో జూ" },
+                    { text: "జీవితంలో పట్టుకోవడానికి ఉత్తమమైన విషయం ఒకరినొకరు.", author: "ఆడ్రీ హెప్బర్న్" },
+                    { text: "ప్రేమకు అడ్డంకులు ఉండవు.", author: "మాయా ఆంజెలౌ" },
+                    { text: "ప్రేమ ఉన్నచోటే జీవితం ఉంటుంది.", author: "మహాత్మా గాంధీ" },
+                    { text: "జీవితంలో గొప్ప ఆనందం ఏమిటంటే, మనం ప్రేమించబడ్డాం అనే నమ్మకం; మనల్ని మనం ప్రేమించుకోవడమే కాకుండా, మనం మనమే అయినందుకు ప్రేమించబడటం.", author: "విక్టర్ హ్యూగో" }
+                ],
+                motivation: [
+                    { text: "ముందుకు సాగడంలో రహస్యమే ప్రారంభించడం.", author: "మార్క్ ట్వెయిన్" },
+                    { text: "గడియారం చూసుకోవద్దు; అది చేసే పని చేయండి - ముందుకు సాగండి.", author: "సామ్ లెవెన్సన్" },
+                    { text: "అసాధ్యం అనిపించేదీ పూర్తయ్యే వరకు మాత్రమే.", author: "నెల్సన్ మండేలా" },
+                    { text: "మీరు కాకపోతే మీకోసం ఎవరూ ప్రేరణ ఇవ్వరు.", author: "అజ్ఞాత" },
+                    { text: "చాలా మంచి విషయాలు కంఫర్ట్ జోన్ బయట కలుగుతాయి.", author: "అజ్ఞాత" },
+                    { text: "విజయం అంతం కాదు, వైఫల్యం ప్రాణాంతకం కాదు: ముందుకు సాగే ధైర్యమే ముఖ్యం.", author: "విన్స్టన్ చర్చిల్" }
+                ],
+                inspiration: [
+                    { text: "భవిష్యత్తును ఊహించలేనప్పుడు, దాన్ని సృష్టించండి.", author: "పీటర్ డ్రక్కర్" },
+                    { text: "మీ పనులు మార్పును తేచేస్తాయని నమ్మండి - అవి చేస్తాయి.", author: "విలియం జేమ్స్" },
+                    { text: "సచ్చీ విజయం అదే, మీరు ఎంత ఎత్తుగా ఎదిగారనేది కాదు, ప్రపంచంలో ఎంత సానుకూల మార్పు తెచ్చారనేది.", author: "రాయ్ బెన్నెట్" },
+                    { text: "మీరు ఎన్నిసార్లు ప్రయత్నించకపోయినా, ఎప్పుడూ కొత్త లక్ష్యాన్ని పెట్టుకోవచ్చు.", author: "సి.ఎస్. లూయిస్" },
+                    { text: "ప్రతి కష్టంలో ఒక అవకాశం దాగి ఉంటుంది.", author: "ఆల్బర్ట్ ఐన్‌స్టీన్" },
+                    { text: "మీరు చేయగలరని నమ్మండి, మీరు సగం విజయం సాధించినట్లే.", author: "థియోడర్ రూజ్‌వెల్ట్" }
+                ],
+                excitement: [
+                    { text: "జీవితం ఒక సాహసిక యాత్రగా ఉండాలి.", author: "హెలెన్ కెలర్" },
+                    { text: "మీరు ఫోన్ చూసేందుకు మర్చిపోతున్న విషయాలను చేయండి.", author: "అజ్ఞాత" },
+                    { text: "మీ కలల జీవితం జీవించటమే పెద్ద సాహసిక ప్రయాణం.", author: "ఒప్రా విన్‌ఫ్రే" },
+                    { text: "కొత్త సాహసాలకు 'అవును' చెప్పండి.", author: "అజ్ఞాత" },
+                    { text: "మీరు లేచే ప్రతిసారీ ఆహ్లాదంగా ఉండే జీవితం సృష్టించండి.", author: "జోసీ స్పినార్డీ" },
+                    { text: "కొత్త అనుభవాలతో మనకు కలిగే సంతోషమే జీవిత ఆనందం.", author: "క్రిస్టోఫర్ మెక్‌క్యాండ్‌లెస్" }
+                ]
+            }
+        };
+
+        const emotionColors = {
+            happy: 'var(--happy-color)',
+            sad: 'var(--sad-color)',
+            love: 'var(--love-color)',
+            motivation: 'var(--motivation-color)',
+            inspiration: 'var(--inspiration-color)',
+            excitement: 'var(--excitement-color)',
+            default: 'var(--default-bg-color)'
+        };
+
+        const generateBtn = document.getElementById('generate-btn');
+        const copyBtn = document.getElementById('copy-btn');
+        const quoteText = document.getElementById('quote-text');
+        const quoteAuthor = document.getElementById('quote-author');
+        const emotionSelect = document.getElementById('emotion');
+        const languageSelect = document.getElementById('language');
+
+        function generateQuote() {
+            let emotion = emotionSelect.value;
+            const language = languageSelect.value;
+            
+            // Handle "random" emotion selection
+            if (emotion === 'random') {
+                const emotions = Object.keys(quotes[language]);
+                emotion = emotions[Math.floor(Math.random() * emotions.length)];
+            }
+            
+            const emotionQuotes = quotes[language][emotion];
+            if (emotionQuotes) {
+                const randomIndex = Math.floor(Math.random() * emotionQuotes.length);
+                const quote = emotionQuotes[randomIndex];
+                quoteText.innerText = `“${quote.text}”`;
+                quoteAuthor.innerText = `— ${quote.author}`;
+                document.body.style.backgroundColor = emotionColors[emotion] || emotionColors.default;
+            } else {
+                quoteText.innerText = "No quotes available for this emotion.";
+                quoteAuthor.innerText = "";
+            }
+        }
+
+        function copyQuote() {
+            const quoteToCopy = `${quoteText.innerText}\n${quoteAuthor.innerText}`;
+            navigator.clipboard.writeText(quoteToCopy).then(() => {
+                alert('Quote copied to clipboard!');
+            }).catch(err => {
+                console.error('Failed to copy text: ', err);
+            });
+        }
+
+        generateBtn.addEventListener('click', generateQuote);
+        copyBtn.addEventListener('click', copyQuote);
+    </script>
+</body>
+</html>
